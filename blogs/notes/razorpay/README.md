@@ -1,0 +1,15 @@
+# Razorpay
+
+[All companies & concepts](../README.md)
+
+| # | Note | Concept | Original source | Status |
+|---|---|---|---|---|
+| 1 | [Real-Time Denormalized Data Streaming Platform (Parts 1–3)](razorpay-realtime-denormalized-streaming.md) | [Streaming, CDC & queues](../by-concept/04-streaming-cdc-and-queues/README.md) | [Real-Time Denormalized Data Streaming Platform (Part 1)](https://engineering.razorpay.com/real-time-denormalized-data-streaming-platform-part-1-9f3c730dd9c6) | ✅ complete |
+| 2 | [Reducing Data Platform Cost by $2M](razorpay-data-platform-cost-2m.md) | [Data platforms & batch compute](../by-concept/06-data-platforms-and-batch-compute/README.md) | [Reducing Data Platform Cost by $2M](https://engineering.razorpay.com/reducing-data-platform-cost-by-2m-d8f82285c4ae) | ✅ complete |
+| 3 | [How Trino and Alluxio power analytics at Razorpay](razorpay-trino-alluxio-analytics.md) | [Data platforms & batch compute](../by-concept/06-data-platforms-and-batch-compute/README.md) | [How Trino and Alluxio power analytics at Razorpay](https://engineering.razorpay.com/how-trino-and-alluxio-power-analytics-at-razorpay-803d3386daaf) | ✅ complete |
+| 4 | [The Culture of Cost Optimization — Reducing Kubernetes cost by $300,000](razorpay-kubernetes-cost-300k.md) | [Cloud, Kubernetes & cost](../by-concept/08-cloud-kubernetes-and-cost/README.md) | [source](https://engineering.razorpay.com/the-culture-of-cost-optimization-reducing-kubernetes-cost-by-300-000-32611cdd19d9) | ✅ complete |
+| 5 | [IPL: Razorpay’s second innings](razorpay-ipl-second-innings.md) | [Scalability, performance & reliability](../by-concept/09-scalability-performance-and-reliability/README.md) | [IPL: Razorpay’s second innings](https://engineering.razorpay.com/ipl-razorpays-second-innings-ae7c86b0894c) | ✅ complete |
+| 6 | [The Making of Developer-Console](razorpay-developer-console.md) | [Developer productivity](../by-concept/11-developer-productivity/README.md) | [The Making of Developer-Console](https://engineering.razorpay.com/the-making-of-developer-console-978018ce2aed) | ✅ complete |
+| 7 | [Razorpay’s Authentication Revamp: Turbocharging Performance](razorpay-authentication-revamp.md) | [Payments, fraud & security](../by-concept/12-payments-fraud-and-security/README.md) | [Razorpay’s Authentication Revamp: Turbocharging Performance](https://engineering.razorpay.com/razorpays-authentication-revamp-turbocharging-performance-b8bb9d750fe8) | ✅ complete |
+| 8 | [How Razorpay Capital Detects Duplicate or Fraud Merchants](razorpay-duplicate-fraud-merchants.md) | [Payments, fraud & security](../by-concept/12-payments-fraud-and-security/README.md) | [source](https://engineering.razorpay.com/how-does-razorpay-capital-detect-duplicate-or-fraud-merchants-5ddc67e1535a) | ✅ complete |
+| 9 | [How Razorpay’s Notification Service Handles Increasing Load](razorpay-notification-service.md) | [Notification systems](../by-concept/13-notifications/README.md) | [How Razorpay’s Notification Service Handles Increasing Load](https://engineering.razorpay.com/how-razorpays-notification-service-handles-increasing-load-f787623a490f) | ✅ complete |
