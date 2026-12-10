@@ -1,0 +1,28 @@
+# Public HTTPS entry point (NGINX Ingress Controller + cert-manager for TLS certificates).
+# Argo Rollouts clones this into a "canary" Ingress and sets canary-weight annotations per step.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: support-copilot
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    # LLM responses are slow and may stream: defaults (60s) cut long answers off.
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "180"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "180"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"          # required for SSE token streaming
+    # Edge rate limit per client IP — first defense against cost-abuse (LLM calls cost money).
+    nginx.ingress.kubernetes.io/limit-rpm: "60"
+    nginx.ingress.kubernetes.io/proxy-body-size: "1m"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [copilot.example.com]
+      secretName: support-copilot-tls
+  rules:
+    - host: copilot.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: support-copilot-stable, port: {name: http}}

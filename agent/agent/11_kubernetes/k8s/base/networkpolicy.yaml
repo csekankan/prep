@@ -1,0 +1,27 @@
+# Zero-trust networking for the app pods.
+# Ingress: only from the ingress controller and Prometheus.
+# Egress: DNS, Qdrant, Postgres, and HTTPS (LLM APIs, Bedrock, LangSmith).
+# Tighter still: route HTTPS through an egress gateway / proxy with a domain allow-list
+# (api.openai.com, bedrock-runtime.us-east-1.amazonaws.com, ...) — standard NetworkPolicy can't
+# filter by domain. This limits damage if prompt injection tricks a tool into calling attacker URLs.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: support-copilot
+spec:
+  podSelector:
+    matchLabels: {app: support-copilot}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ingress-nginx}}
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: monitoring}}
+      ports: [{port: 8000}]
+  egress:
+    - to:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}
+      ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
+    - to:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: data}}
+      ports: [{port: 6333}, {port: 6334}]
+    - ports: [{port: 5432}, {port: 443}]

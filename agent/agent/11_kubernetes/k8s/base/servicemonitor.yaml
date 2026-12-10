@@ -1,0 +1,19 @@
+# Tells Prometheus (kube-prometheus-stack) to scrape /metrics from the app pods.
+# podTargetLabels copies the pod's rollouts-pod-template-hash label onto every metric
+# (as rollouts_pod_template_hash) → canary analysis can query canary pods only.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: support-copilot
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: support-copilot}
+  endpoints:
+    - port: http
+      path: /metrics/
+      interval: 15s
+  podTargetLabels:
+    - rollouts-pod-template-hash
+    - app.kubernetes.io/version

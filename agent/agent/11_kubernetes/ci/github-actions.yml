@@ -1,0 +1,85 @@
+# CI pipeline for app code changes. Copy to .github/workflows/ci.yml to activate.
+#
+#   PR:            lint + unit tests + fast offline eval gate        (blocks merge on regression)
+#   merge to main: build image → push to ECR → deploy to STAGING via GitOps commit
+#   prod:          NOT here — the LLMOps publish step / a release PR updates overlays/prod
+#
+# AWS auth uses GitHub OIDC → IAM role (no long-lived AWS keys stored in GitHub).
+
+name: support-copilot-ci
+on:
+  pull_request:
+    paths: ["apps/support_copilot/**", "requirements.txt", "11_kubernetes/**"]
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write      # for OIDC to AWS
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt ruff pytest
+      - run: ruff check apps/
+      - run: pytest -q apps/secure_doc_search/evals/test_access_control.py -k "policy or default_deny or deny_rule or fingerprint or unlabeled"
+        env: {AUTH_MODE: dev}
+
+  eval-gate:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Offline evals (fast tier)
+        run: deepeval test run apps/support_copilot/evals/test_support_copilot.py
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      - name: Compare with baseline
+        run: python 07_evaluation/03_ci_eval_gate.py
+
+  build-and-deploy-staging:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: eval-gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/github-ci-ecr-push
+          aws-region: us-east-1
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      - uses: docker/setup-buildx-action@v3
+      - name: Build & push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: 11_kubernetes/Dockerfile
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/support-copilot:main-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true      # supply-chain attestation (who built what from which commit)
+      - name: Scan image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ steps.ecr.outputs.registry }}/support-copilot:main-${{ github.sha }}
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+      - name: GitOps — bump staging image
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_REPO_TOKEN }}
+        run: |
+          git clone https://x-access-token:${DEPLOY_TOKEN}@github.com/shopco/deploy-repo.git
+          cd deploy-repo/apps/support-copilot/overlays/staging
+          kustomize edit set image support-copilot=${{ steps.ecr.outputs.registry }}/support-copilot:main-${{ github.sha }}
+          git -c user.name=ci -c user.email=ci@shopco.com commit -am "staging: support-copilot main-${{ github.sha }}"
+          git push

@@ -1,0 +1,25 @@
+# GitOps: Argo CD continuously makes the cluster match the prod overlay in the deploy repo.
+# A commit by the publish step → Argo CD sync → Argo Rollouts canary. Rollback = git revert.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: support-copilot-prod
+  namespace: argocd
+spec:
+  project: ai-apps
+  source:
+    repoURL: https://github.com/shopco/deploy-repo.git
+    targetRevision: main
+    path: apps/support-copilot/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ai-apps
+  syncPolicy:
+    automated:
+      prune: true        # delete resources removed from git
+      selfHeal: true     # revert manual kubectl edits (drift) back to git state
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 3
+      backoff: {duration: 30s, factor: 2, maxDuration: 5m}

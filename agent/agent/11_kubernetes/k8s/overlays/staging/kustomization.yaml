@@ -1,0 +1,36 @@
+# Staging: small, cheap, auto-deployed on every merge to main (CI updates the image tag here).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ai-apps-staging
+resources:
+  - ../../base
+
+images:
+  - name: support-copilot
+    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/support-copilot
+    newTag: main-3f9c2ab          # updated by CI (commit SHA)
+
+patches:
+  - target: {kind: HorizontalPodAutoscaler, name: support-copilot}
+    patch: |
+      - {op: replace, path: /spec/minReplicas, value: 1}
+      - {op: replace, path: /spec/maxReplicas, value: 3}
+  - target: {kind: PodDisruptionBudget, name: support-copilot}
+    patch: |
+      - {op: replace, path: /spec/minAvailable, value: 0}
+  - target: {kind: Ingress, name: support-copilot}
+    patch: |
+      - {op: replace, path: /spec/rules/0/host, value: copilot.staging.example.com}
+      - {op: replace, path: /spec/tls/0/hosts/0, value: copilot.staging.example.com}
+  # Staging canary is fast — we only want to exercise the mechanism.
+  - target: {kind: Rollout, name: support-copilot}
+    patch: |
+      - op: replace
+        path: /spec/strategy/canary/steps
+        value: [{setWeight: 50}, {pause: {duration: 2m}}, {analysis: {templates: [{templateName: copilot-canary-smoke-eval}]}}, {setWeight: 100}]
+
+configMapGenerator:
+  - name: support-copilot-config
+    behavior: merge
+    literals:
+      - LANGSMITH_PROJECT=support-copilot-staging

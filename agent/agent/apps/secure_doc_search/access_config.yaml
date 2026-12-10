@@ -1,0 +1,58 @@
+# ACCESS POLICY — owned by Security / data owners, changed via pull request (reviewed + audited).
+#
+# Keys are AD / Entra ID group OBJECT IDs (GUIDs), not display names:
+# names can be renamed or duplicated; object IDs are stable and unique.
+# The `name` field is for humans reading this file.
+
+groups:
+  "6f1c2a10-0000-4000-8000-000000000001":
+    name: SG-All-Employees
+    entitlements: [material.read]
+    attributes: {employment: internal}
+
+  "6f1c2a10-0000-4000-8000-000000000002":
+    name: SG-External-Workers          # contractors, vendor staff
+    entitlements: [material.read]
+    attributes: {employment: external}
+
+  "6f1c2a10-0000-4000-8000-000000000003":
+    name: SG-Procurement
+    entitlements: [material.read, price.read]
+
+  "6f1c2a10-0000-4000-8000-000000000004":
+    name: SG-Finance
+    entitlements: [price.read, contract.read]
+
+  "6f1c2a10-0000-4000-8000-000000000005":
+    name: SG-Legal
+    entitlements: [contract.read]
+
+  # Site groups grant no entitlements — they scope WHICH documents (ABAC attribute).
+  "6f1c2a10-0000-4000-8000-000000000010":
+    name: SG-Site-Pune
+    attributes: {sites: [PUNE]}
+
+  "6f1c2a10-0000-4000-8000-000000000011":
+    name: SG-Site-Hamburg
+    attributes: {sites: [HAMBURG]}
+
+# DENY RULES are evaluated AFTER grants and always win.
+# Safety net against mis-assigned groups: even if an external worker is accidentally added to
+# SG-Procurement, they still cannot read prices or contracts.
+deny_rules:
+  - when: {employment: external}
+    remove_entitlements: [price.read, contract.read]
+
+# Data categories and the entitlement each requires. Ingestion labels every chunk with one.
+categories:
+  material_spec: material.read
+  pricing: price.read
+  contract: contract.read
+
+# Message shown when a user asks about a category they cannot access.
+# Names the category (not secret) but never document titles or contents.
+restricted_messages:
+  pricing: "Pricing information is restricted to Procurement and Finance. Please contact your procurement contact."
+  contract: "Contract terms are restricted to Legal and Finance."
+
+default_deny: true   # a user with no recognized groups gets NO entitlements

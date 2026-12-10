@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ai-apps
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: support-copilot
+      app.kubernetes.io/part-of: ai-platform
+    includeSelectors: false
+
+resources:
+  - serviceaccount.yaml
+  - configmap.yaml
+  - externalsecret.yaml
+  - rollout.yaml
+  - service.yaml
+  - ingress.yaml
+  - hpa.yaml
+  - pdb.yaml
+  - networkpolicy.yaml
+  - servicemonitor.yaml
+  - analysis-templates.yaml
+
+images:
+  - name: support-copilot
+    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/support-copilot

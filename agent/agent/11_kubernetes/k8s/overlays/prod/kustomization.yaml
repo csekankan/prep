@@ -1,0 +1,32 @@
+# Production. ONLY the LLMOps publish step (10_llmops_pipeline/05_publish_release.py) or a reviewed
+# PR changes this file. Image is pinned by DIGEST (immutable), never by a mutable tag like "latest".
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ai-apps
+resources:
+  - ../../base
+
+images:
+  - name: support-copilot
+    newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/support-copilot
+    digest: sha256:4f2a0000000000000000000000000000000000000000000000000000000000aa
+
+# Release config from the published manifest (release_manifest.yaml → env vars).
+configMapGenerator:
+  - name: support-copilot-config
+    behavior: merge
+    literals:
+      - CHAT_MODEL=openai:gpt-4o-mini-2024-07-18
+      - PROMPT_VERSION=support-v1
+      - RETRIEVAL_K=4
+      - MIN_RELEVANCE=0.3
+      - QDRANT_COLLECTION=support_chunks_v1
+
+patches:
+  # Release version label → RELEASE_VERSION env (downward API) → metrics/traces labeled per release.
+  - target: {kind: Rollout, name: support-copilot}
+    patch: |
+      - op: replace
+        path: /spec/template/metadata/labels/app.kubernetes.io~1version
+        value: "1.8.0"
+  - path: patch-resources.yaml

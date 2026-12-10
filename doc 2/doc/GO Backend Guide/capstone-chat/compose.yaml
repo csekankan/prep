@@ -1,0 +1,41 @@
+# Two chat instances share Postgres and Redis, proving messages cross instances.
+x-chat: &chat
+  build: .
+  environment:
+    DATABASE_URL: postgres://chat:chat@db:5432/chat?sslmode=disable
+    REDIS_ADDR: redis:6379
+    JWT_SECRET: change-me-to-a-long-random-string-0123456789
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_started
+
+services:
+  chat1:
+    <<: *chat
+    ports: ["8081:8080"]
+
+  chat2:
+    <<: *chat
+    ports: ["8082:8080"]
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: chat
+      POSTGRES_PASSWORD: chat
+      POSTGRES_DB: chat
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chat"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+
+volumes:
+  pgdata:

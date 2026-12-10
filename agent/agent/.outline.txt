@@ -1,0 +1,241 @@
+<timestamp>Thursday, Nov 12, 2026, 6:53 AM (UTC+5:30)</timestamp>
+<user_query>
+create new folder have lot of .md or code if neded add in .md focous on concept and minimal code enought in ai era ourse content
+26 sections • 159 lectures • 26h 33m total length
+Welcome to AI Security Masterclass
+3:22
+Why AI Security Matters More Than Ever
+3:05
+What You'll Build Throughout This Course
+3:05
+Course Roadmap: Build, Attack and Secure AI Applications
+3:00
+Installing Python, VS Code, and Git
+7:44
+Setting Up Ollama
+10:32
+How AI Security Differs from Traditional Application Security
+3:19
+Understanding the AI Threat Landscape
+4:05
+OWASP Top 10 for LLM Applications
+4:34
+Security Layers in Modern AI Systems
+4:04
+Build Your First AI Chat Assistant
+17:48
+Explore Security Weaknesses in the Chat Assistant
+10:19
+Understanding Direct Prompt Injection
+6:58
+Prompt Hierarchy: System, Developer and User Messages
+5:10
+Attack the Chat Assistant with Prompt Injection
+10:46
+Implement Prompt Validation
+3:47
+Add Basic Guardrails
+2:20
+Test Prompt Injection Defenses
+5:37
+Understanding AI Jailbreaks
+5:51
+Role Playing, Encoding and Multi-Turn Attacks
+5:37
+Run Jailbreak Attacks Against the Chat Assistant
+8:36
+Build a Prompt Risk Analyzer
+5:59
+Add Prompt Filtering and Risk Scoring
+5:46
+Test Jailbreak Resistance
+5:55
+What is Retrieval-Augmented Generation (RAG)?
+4:35
+How RAG Applications Work
+4:45
+Understanding Embeddings and Vector Search
+6:14
+Build a Document-Based RAG Assistant from Scratch
+38:51
+Ask Questions Using Retrieved Documents
+5:59
+Prompt Injection in RAG Applications
+6:04
+Document Poisoning and Trust Boundaries
+5:10
+Exploiting a RAG Assistant with a Malicious PDF
+4:57
+Poisoning Retrieved Context
+4:02
+Implement Trusted Source Validation
+6:34
+Add Context Isolation
+3:38
+Sanitize Retrieved Content
+5:15
+Add Enforcement Layer
+13:30
+Verify the RAG Security Defenses
+3:59
+What is Tool Calling?
+4:03
+Function Calling and Tool Selection
+4:30
+Designing Weather, Calculator and Email Tools
+4:36
+Build a Tool-Calling Chat Assistant
+32:55
+Test Multiple Tool Calls
+9:46
+Tool Calling Security Risks
+5:31
+Parameter Injection and Unauthorized Actions
+5:29
+Triggering Unauthorized Tool Calls
+4:32
+Validate Tool Inputs
+7:30
+Restrict Tool Permissions
+5:58
+Add Human Approval for Sensitive Actions
+10:04
+Verify Tool Security
+5:17
+Short-Term vs Long-Term Memory
+4:40
+Designing Persistent AI Memory
+4:26
+Add AI Memory to the Assistant
+10:50
+Test Memory Retrieval
+5:34
+Memory Poisoning Attacks
+4:33
+Persistent Context Risks
+4:28
+Poisoning AI Memory
+4:04
+Validate Memory Before Storage
+6:33
+Require User Approval Before Saving Memory
+8:57
+Protect Against Memory Poisoning
+4:05
+Verify Memory Security
+4:04
+From Chatbots to AI Agents
+3:44
+Planning, Reasoning and Tool Use
+5:43
+Build an Autonomous Planner Agent
+51:38
+Test the Agent Workflow
+7:28
+Agent Security Threats
+4:52
+Human-in-the-Loop Approvals
+3:47
+Compromising an Autonomous Agent
+4:13
+Add Human Approval Workflows
+12:52
+Restrict Agent Permissions
+9:02
+Secure Agent Decision Making
+10:12
+Validate Agent Security
+8:59
+Layered AI Security Architecture
+5:04
+Policy Engines, Guardrails and Risk Scoring
+5:03
+Reviewing the Complete Secure AI Architecture
+4:11
+Build the AI Security Gateway
+36:02
+Integrate Prompt Validation
+9:52
+Integrate RAG Security
+14:01
+Integrate Tool Security
+12:53
+Integrate Memory Security
+10:42
+Integrate Agent Security
+14:34
+Verify the Complete Security Pipeline
+8:16
+Deploying Secure AI Applications
+4:26
+Monitoring, Logging and Incident Response
+3:37
+Package the Secure AI Assistant with Docker
+6:58
+Build and Run the Dockerized Secure AI Assistant
+3:52
+Course Wrap-Up and Next Steps
+3:12
+AI governance across the full lifecycle
+4:19
+Governance versus risk, compliance, security, privacy, safety, & responsible AI
+4:18
+AI governance operating model
+4:37
+Governance data architecture
+4:26
+Governance frameworks
+3:13
+Hands-On Project: Build the AI Governance Data Foundation
+36:29
+Building an enterprise AI inventory
+2:58
+Usage telemetry
+3:10
+Model usage analytics
+3:01
+Token consumption and cost allocation
+2:46
+Ownership and accountability
+3:48
+Hands-On Project: Build the AI Inventory and Usage Intelligence Dashboard
+40:17
+Model cards, system cards, agent cards, dataset cards, and vendor assessments
+4:28
+AI impact assessments
+4:02
+Approval workflows
+3:38
+Exception management
+2:43
+Governance accountability and separation of duties
+5:59
+Hands-On Project: Build an AI Assessment and Approval Workflow
+1:09:10
+Preventive, detective, and corrective controls for AI systems
+3:31
+Guardrails for prompts, outputs, tools, data access, agent actions, and work...
+5:35
+Prompt injection, jailbreaks, data leakage, unsafe content, and policy evasion
+5:35
+Measuring guardrail effectiveness: triggers, blocks, escalations, bypasses, ...
+5:40
+Policy-as-code, automated enforcement, and control testing
+6:06
+Hands-On Project: Build a Guardrails and Policy Enforcement Service
+54:47
+AI incident management: policy breaches, near-misses, severity, impact, and r...
+6:19
+Audit trail design
+6:11
+Governance KPIs and KRIs for executives, risk teams, engineers, and auditors
+5:54
+Incident remediation
+6:10
+Board reports, audit packets, regulatory evidence, and compliance summaries
+5:57
+Hands-On Project: Build an AI Governance Audit and Incident Center
+42:30
+Requirements
+No prior AI security or AI governance experience is required.
+</user_query>

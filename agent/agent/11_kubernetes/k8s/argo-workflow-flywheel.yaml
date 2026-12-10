@@ -1,0 +1,94 @@
+# The improvement pipeline (10_llmops_pipeline/flywheel.py) as an Argo Workflow on Kubernetes.
+# Each step is a container; steps pass POINTERS (paths, versions) via output parameters.
+# Triggered by: Alertmanager webhook → Argo Events sensor (quality alerts with trigger_flywheel=true),
+# a weekly CronWorkflow, or manually:  argo submit argo-workflow-flywheel.yaml -p trigger=manual
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: copilot-flywheel
+  namespace: ai-pipelines
+spec:
+  serviceAccountName: llmops-pipeline
+  entrypoint: flywheel
+  arguments:
+    parameters:
+      - {name: trigger, value: manual}
+      - {name: reviewed_batch, value: "s3://shopco-llmops/review/latest.jsonl"}
+  # Auto-cleanup + a hard ceiling on the whole run (fine-tuning included).
+  ttlStrategy: {secondsAfterCompletion: 604800}
+  activeDeadlineSeconds: 21600
+
+  templates:
+    - name: flywheel
+      dag:
+        tasks:
+          - name: curate
+            template: step
+            arguments:
+              parameters:
+                - {name: cmd, value: "python -m llmops.curate --reviewed {{workflow.parameters.reviewed_batch}}"}
+
+          - name: train-candidate
+            depends: curate.Succeeded
+            template: step-gpu-optional
+            arguments:
+              parameters:
+                - {name: cmd, value: "python -m llmops.train --curation {{tasks.curate.outputs.parameters.result}}"}
+
+          - name: eval-gate
+            depends: train-candidate.Succeeded
+            template: step
+            arguments:
+              parameters:
+                - {name: cmd, value: "python -m llmops.gate --candidate {{tasks.train-candidate.outputs.parameters.result}}"}
+
+          # Human approval for MAJOR changes (new model / fine-tune): the workflow suspends until
+          # someone runs `argo resume`. Minor/patch changes skip this.
+          - name: approval
+            depends: eval-gate.Succeeded
+            when: "'{{tasks.eval-gate.outputs.parameters.result}}' =~ 'major'"
+            template: wait-for-approval
+
+          - name: publish
+            depends: "eval-gate.Succeeded && (approval.Succeeded || approval.Skipped)"
+            template: step
+            arguments:
+              parameters:
+                - {name: cmd, value: "python -m llmops.publish --report {{tasks.eval-gate.outputs.parameters.result}}"}
+
+    - name: step
+      inputs:
+        parameters: [{name: cmd}]
+      outputs:
+        parameters:
+          - name: result
+            valueFrom: {path: /tmp/result.txt}     # each step writes its output pointer here
+      retryStrategy: {limit: 2, retryPolicy: OnError, backoff: {duration: 30s, factor: 2}}
+      container:
+        image: 123456789012.dkr.ecr.us-east-1.amazonaws.com/llmops-pipeline:1.4.0
+        command: [sh, -c]
+        args: ["{{inputs.parameters.cmd}}"]
+        envFrom: [{secretRef: {name: llmops-secrets}}]
+        resources: {requests: {cpu: 500m, memory: 1Gi}}
+
+    - name: step-gpu-optional
+      # Same as `step`, but may run local LoRA fine-tuning → schedule on GPU spot nodes.
+      inputs:
+        parameters: [{name: cmd}]
+      outputs:
+        parameters:
+          - name: result
+            valueFrom: {path: /tmp/result.txt}
+      nodeSelector: {karpenter.sh/capacity-type: spot, nvidia.com/gpu.present: "true"}
+      tolerations: [{key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}]
+      container:
+        image: 123456789012.dkr.ecr.us-east-1.amazonaws.com/llmops-pipeline:1.4.0
+        command: [sh, -c]
+        args: ["{{inputs.parameters.cmd}}"]
+        envFrom: [{secretRef: {name: llmops-secrets}}]
+        resources:
+          requests: {cpu: "4", memory: 16Gi}
+          limits: {nvidia.com/gpu: 1}
+
+    - name: wait-for-approval
+      suspend: {}

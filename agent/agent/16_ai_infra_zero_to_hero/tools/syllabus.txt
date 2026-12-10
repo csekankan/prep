@@ -1,0 +1,551 @@
+# Syllabus manifest — The Complete Guide to AI Infrastructure: Zero to Hero
+# Source of truth for tools/validate_coverage.py. One line per lecture (L), quiz (Q), or assessment (A).
+# The course intro, resource kit, certificate, and September 2026 update have no teaching content.
+## Section 1
+L001 | What Is AI Infrastructure? The Engine Behind AI
+L002 | CPUs vs GPUs vs TPUs – Computing Power for AI
+L003 | Training vs Inference – Two Faces of AI Workloads
+L004 | AI Infrastructure Layers – Hardware, Software, Ops
+L005 | Case Studies: Infrastructure Behind ChatGPT, DALL·E
+L006 | Industry Landscape: Cloud Providers & AI Chips
+L007 | Lab – Spin Up Your First AI VM
+Q    | AI Infrastructure Fundamentals Knowledge Check
+
+## Section 2
+L008 | Why Linux Dominates AI Infrastructure
+L009 | Navigating the Linux Shell – Bash Basics
+L010 | Filesystems, Directories, and Permissions
+L011 | Package Managers – apt, yum, pip
+L012 | Process Management and Monitoring
+L013 | Scripting for Automation in AI Workflows
+L014 | Lab – Set Up Ubuntu for AI Development
+A    | Build a Linux System Health Script
+Q    | Linux Foundations for AI Engineers
+
+## Section 3
+L015 | Introduction to Cloud for AI Workloads
+L016 | Compute Instances – Choosing CPU vs GPU
+L017 | Networking Basics – VPCs, Firewalls, Load Balancers
+L018 | Cloud Storage – Object, Block, and File Systems
+L019 | Hands-On with AWS EC2 for AI
+L020 | Hands-On with Google Cloud GPU Instances
+L021 | Lab – Compare Cost & Performance Across Clouds
+Q    | Cloud Infrastructure Basics
+A    | Recommend a Cloud Architecture for AI Inference
+
+## Section 4
+L022 | Why Containers Are Critical for AI
+L023 | Docker Basics – Images and Containers
+L024 | Building a Container for an AI App
+L025 | Networking and Volumes in Docker
+L026 | Docker Compose for Multi-Service AI Systems
+L027 | Best Practices: Lightweight AI Containers
+L028 | Lab – Containerize a PyTorch Model
+Q    | Containerization Foundations
+A    | Audit a Production Dockerfile
+
+## Section 5
+L029 | What Is Kubernetes and Why AI Needs It
+L030 | Pods, Nodes, and Clusters Explained
+L031 | Deployments and Services for AI Apps
+L032 | ConfigMaps, Secrets, and Volumes
+L033 | Horizontal Pod Autoscaling for AI Inference
+L034 | Helm Charts for Simplified AI Deployments
+L035 | Lab – Deploy a Model on Minikube
+Q    | Kubernetes Fundamentals
+
+## Section 6
+L036 | Data Lakes vs Data Warehouses vs Feature Stores
+L037 | Object Storage with AWS S3 and GCP GCS
+L038 | Relational vs NoSQL Databases in AI
+L039 | Streaming Data with Kafka & Pub/Sub
+L040 | Scaling Storage for AI Training Datasets
+L041 | Secure Data Access and Encryption
+L042 | Lab – Build a Data Ingestion Pipeline
+Q    | Data Storage for AI
+A    | Build an Idempotent Data Ingestion Pipeline
+
+## Section 7
+L043 | Anatomy of a GPU for AI
+L044 | CUDA Basics and GPU Programming
+L045 | GPU Memory Hierarchy – Optimizing Usage
+L046 | Multi-GPU Scaling and Interconnects (NVLink)
+L047 | Multi-Instance GPU (MIG) Configurations
+L048 | Benchmarking AI Workloads on GPUs
+L049 | Lab – Run a Model on GPU with CUDA
+Q    | GPU Hardware and Performance
+A    | Estimate GPU Memory Requirements
+
+## Section 8
+L050 | Why Distributed Training Is Needed
+L051 | Data Parallelism vs Model Parallelism
+L052 | PyTorch Distributed Training
+L053 | TensorFlow Multi-GPU Training
+L054 | Horovod and AllReduce Explained
+L055 | Fault Tolerance in Distributed Training
+L056 | Lab – Train ResNet Across Multiple GPUs
+Q    | Distributed Training Basics
+A    | Plan a Distributed Global Batch Size
+
+## Section 9
+L057 | Why Tracking ML Experiments Matters
+L058 | Introduction to MLflow
+L059 | Logging Metrics and Artifacts
+L060 | Versioning Data, Models, and Parameters
+L061 | Weights & Biases vs MLflow Comparison
+L062 | Automating Training Pipelines
+L063 | Lab – Track Experiments with MLflow
+Q    | Workflow Automation and Experiment Tracking
+A    | Build a Reproducible Experiment Record
+
+## Section 10
+L064 | What Is MLOps and CI/CD for AI?
+L065 | GitHub Actions Basics for ML Projects
+L066 | GitLab CI and Jenkins Pipelines
+L067 | Testing Models Before Deployment
+L068 | Automating Docker Builds for AI Apps
+L069 | Canary Deployments and Rollbacks
+L070 | Lab – CI/CD Pipeline for Model Deployment
+Q    | CI/CD for AI Models
+A    | Implement a Model Deployment Quality Gate
+
+## Section 11
+L071 | GPU Scheduling in Kubernetes
+L072 | StatefulSets for Data-Heavy Workloads
+L073 | Kubernetes Operators for ML
+L074 | Helm Advanced Templates for AI Apps
+L075 | Scaling AI Training with Kubeflow
+L076 | Kubernetes Security Best Practices
+L077 | Lab – Deploy MLflow on Kubernetes
+Q    | Advanced Kubernetes for AI
+
+## Section 12
+L078 | Why AI Infrastructure Costs Spike
+L079 | Using Spot Instances for AI Training
+L080 | Autoscaling AI Clusters in Cloud
+L081 | Monitoring Resource Utilization
+L082 | Storage Cost Optimization Strategies
+L083 | Multi-Tenant Cost Allocation in Teams
+L084 | Lab – Optimize Cloud AI Workload Costs
+Q    | Resource and Cost Optimization
+A    | Control an Unexpected AI Infrastructure Cost Spike
+A    | Calculate AI Cloud Workload Cost
+
+## Section 13
+L085 | Fundamentals of Data Center Networking
+L086 | Software Defined Networking (SDN) for AI
+L087 | Infiniband and High-Speed Interconnects
+L088 | Load Balancing for AI Inference
+L089 | Network Bottlenecks in Distributed Training
+L090 | Security in Networked AI Systems
+L091 | Lab – Configure Load Balancer for AI API
+Q    | Networking for AI Systems
+
+## Section 14
+L092 | From Training to Serving – The Deployment Gap
+L093 | REST vs gRPC for Model APIs
+L094 | TensorFlow Serving for AI Models
+L095 | TorchServe for PyTorch Models
+L096 | Deploying Models with FastAPI
+L097 | Scaling Model Serving with Kubernetes
+L098 | Lab – Serve an Image Classifier with FastAPI
+Q    | Model Serving Basics
+A    | Implement a Prediction API Contract
+
+## Section 15
+L099 | NVIDIA TensorRT Optimization
+L100 | Triton Inference Server Basics
+L101 | Batch Inference vs Online Inference
+L102 | Caching for Fast Inference
+L103 | Multi-Model Serving Strategies
+L104 | A/B Testing Model Endpoints
+L105 | Lab – Deploy a Model on Triton Server
+Q    | Advanced Model Serving
+
+## Section 16
+L106 | Why Monitoring AI Systems Matters
+L107 | GPU Monitoring with DCGM
+L108 | Metrics Collection with Prometheus
+L109 | Visualization Dashboards with Grafana
+L110 | Tracing AI Requests with OpenTelemetry
+L111 | Building Alerts for AI System Failures
+L112 | Lab – Monitor GPU Cluster with Prometheus
+Q    | Observability in AI Infrastructure
+A    | Evaluate Sustained Infrastructure Alerts
+
+## Section 17
+L113 | What Is Concept Drift vs Data Drift?
+L114 | Why Drift Destroys AI Performance
+L115 | Tools for Drift Detection (EvidentlyAI)
+L116 | Real-Time Drift Monitoring Pipelines
+L117 | Human-in-the-Loop Drift Evaluation
+L118 | Mitigation Strategies – Retraining & Rebalancing
+L119 | Lab – Build a Drift Detection Pipeline
+Q    | Model and Data Drift
+A    | Lead a Model Drift Incident Review
+A    | Detect Population Drift with PSI
+
+## Section 18
+L120 | Security Risks in AI Infrastructure
+L121 | Identity and Access Management (IAM)
+L122 | Secrets Management for AI Systems
+L123 | Data Encryption at Rest and In Transit
+L124 | Model Theft and Adversarial Attacks
+L125 | Compliance Standards (GDPR, HIPAA, SOC2)
+L126 | Lab – Secure a Model Endpoint with Authentication
+Q    | AI Security and Compliance
+A    | Defend an AI Security and Compliance Design
+A    | Validate a Least-Privilege IAM Policy
+
+## Section 19
+L127 | Why AI Systems Fail in Production
+L128 | Fault Tolerance in AI Inference
+L129 | Redundancy and Failover for AI APIs
+L130 | Designing High-Availability AI Clusters
+L131 | Auto-Healing Infrastructure with Kubernetes
+L132 | Chaos Engineering for AI Systems
+L133 | Lab – Build a HA AI Inference Cluster
+Q    | Reliability and High Availability
+A    | Coordinate a Production AI Service Outage
+
+## Section 20
+L134 | Why Enterprises Go Multi-Cloud
+L135 | Kubernetes Federation Across Clouds
+L136 | Data Replication Across Cloud Providers
+L137 | Cost Arbitrage in Multi-Cloud AI
+L138 | Disaster Recovery Across Regions
+L139 | Hybrid On-Prem + Cloud AI Setups
+L140 | Lab – Serve a Model Across AWS + GCP
+Q    | Multi-Cloud AI Infrastructure
+
+## Section 21
+L141 | What Is Edge AI and Why It Matters
+L142 | Use Cases: Retail, Healthcare, Smart Cities
+L143 | Introduction to NVIDIA Jetson Devices
+L144 | Installing JetPack SDK on Jetson
+L145 | Edge vs Cloud Tradeoffs for AI Deployment
+L146 | ONNX Runtime for Edge Models
+L147 | Lab – Deploy YOLOv5 on Jetson Nano
+Q    | Edge AI Infrastructure Basics
+
+## Section 22
+L148 | Quantization for Edge Efficiency
+L149 | Pruning and Model Compression Basics
+L150 | TensorRT for Edge Inference
+L151 | Running Vision Models on Raspberry Pi
+L152 | TinyML and Microcontrollers for AI
+L153 | Benchmarking Models on Edge Hardware
+L154 | Lab – Optimize a Model with TensorRT
+Q    | Optimizing AI for Edge Devices
+
+## Section 23
+L155 | Why Mobile AI Is Booming
+L156 | Core ML for iOS – Basics
+L157 | TensorFlow Lite for Android – Basics
+L158 | Deploying On-Device NLP Models
+L159 | Power Management in Mobile AI
+L160 | Privacy Considerations for On-Device AI
+L161 | Lab – Build a Mobile AI App with TFLite
+Q    | Mobile AI Infrastructure
+A    | Practice Test: AI Infrastructure Foundations and Production Systems
+
+## Section 24
+L162 | Introduction to ETL and ELT Pipelines
+L163 | Apache Airflow for AI Workflows
+L164 | Streaming Data with Apache Kafka
+L165 | Feature Stores for ML (Feast, Tecton)
+L166 | Real-Time Data Preprocessing at Scale
+L167 | Data Quality Monitoring for AI Systems
+L168 | Lab – Build a Streaming Pipeline with Kafka
+Q    | Data Pipelines for AI at Scale
+A    | Aggregate Streaming Events into Time Windows
+
+## Section 25
+L169 | Infrastructure Challenges of Large Language Models
+L170 | Memory and Storage Needs of LLMs
+L171 | Vector Databases – FAISS, Pinecone, Weaviate
+L172 | RAG (Retrieval-Augmented Generation) Pipelines
+L173 | Caching Strategies for LLMs
+L174 | Serving LLMs in Production
+L175 | Lab – Deploy a Simple RAG Pipeline
+Q    | Generative AI Infrastructure Foundations
+A    | Present a Production RAG Infrastructure Design
+A    | Build Permission-Aware RAG Retrieval
+
+## Section 26
+L176 | DeepSpeed and ZeRO Optimization for LLMs
+L177 | Megatron-LM for Large Model Training
+L178 | Flash Attention and Memory Optimizations
+L179 | Multi-Node Distributed Training for LLMs
+L180 | Fine-Tuning vs Parameter-Efficient Tuning
+L181 | Cost Challenges of Generative AI Training
+L182 | Lab – Fine-Tune a Small LLM with PEFT
+Q    | Advanced Generative AI Infrastructure
+A    | Calculate LoRA Trainable Parameters
+
+## Section 27
+L183 | Image and Video Data Challenges in AI Infra
+L184 | Training Pipelines for CV Models
+L185 | EfficientNet and Model Scaling Tradeoffs
+L186 | Serving Real-Time Video Inference
+L187 | DeepStream SDK for Video Analytics
+L188 | Edge-to-Cloud Video Processing
+L189 | Lab – Deploy Real-Time Object Detection
+Q    | Computer Vision Infrastructure at Scale
+
+## Section 28
+L190 | NLP Workloads: Tokenization, Embeddings, Transformers
+L191 | Training Large Transformer Models
+L192 | Infrastructure for BERT and GPT
+L193 | Efficient Serving of Embedding Models
+L194 | Latency Reduction in NLP Inference
+L195 | Deploying Multilingual Models at Scale
+L196 | Lab – Deploy a BERT Model with FastAPI
+Q    | NLP Infrastructure at Scale
+
+## Section 29
+L197 | What Is Multimodal AI?
+L198 | Handling Text + Image Pipelines
+L199 | Training and Serving CLIP Models
+L200 | Infrastructure for Speech + Text Models
+L201 | Deploying Video + Text Search Systems
+L202 | Challenges of Multimodal Model Serving
+L203 | Lab – Deploy CLIP for Image Search
+Q    | Multimodal AI Infrastructure
+
+## Section 30
+L204 | Basics of Reinforcement Learning Workloads
+L205 | Simulation Environments for RL (Gym, Isaac)
+L206 | Distributed RL Training Infrastructures
+L207 | Real-Time Serving of RL Agents
+L208 | Scaling RL for Robotics
+L209 | Infrastructure for Online Learning Agents
+L210 | Lab – Train RL Agent with Ray RLlib
+Q    | Reinforcement Learning Infrastructure
+
+## Section 31
+L211 | What Is Large-Scale Training?
+L212 | Data Parallelism vs Model Parallelism Revisited
+L213 | Pipeline Parallelism in Transformers
+L214 | Distributed Optimizers and Gradient Sync
+L215 | Infrastructure Bottlenecks in Training LLMs
+L216 | Fault Tolerance in Multi-Node Training
+L217 | Lab – Train Transformer Across Multiple Nodes
+Q    | Large-Scale Training Foundations
+
+## Section 32
+L218 | DeepSpeed ZeRO-2/3 Optimizations
+L219 | Fully Sharded Data Parallel (FSDP)
+L220 | Flash Attention in Large Models
+L221 | Checkpointing Strategies for Multi-Node Systems
+L222 | Elastic Training with Kubernetes
+L223 | Scaling Beyond 1,000 GPUs
+L224 | Lab – Train with DeepSpeed ZeRO-3
+Q    | Advanced Large-Scale Training
+A    | Plan Distributed Checkpoint Shards
+
+## Section 33
+L225 | What Is Enterprise MLOps?
+L226 | Introduction to Kubeflow
+L227 | Introduction to MLflow at Scale
+L228 | SageMaker Pipelines – Basics
+L229 | GCP Vertex AI Pipelines
+L230 | Azure ML Pipelines
+L231 | Lab – Build a Pipeline in Kubeflow
+Q    | Enterprise MLOps Foundations
+
+## Section 34
+L232 | Model Registry in Enterprise MLOps
+L233 | Continuous Training (CT) Pipelines
+L234 | Automating Drift Retraining with Kubeflow
+L235 | Feature Store Integration in Pipelines
+L236 | Governance in Enterprise MLOps
+L237 | Audit Trails and Compliance Logging
+L238 | Lab – Automate Drift Retraining with Kubeflow
+Q    | Advanced Enterprise MLOps
+
+## Section 35
+L239 | What Is Model Optimization for Infra Efficiency?
+L240 | Quantization Basics
+L241 | Pruning Basics
+L242 | Distillation Basics
+L243 | Structured vs Unstructured Sparsity
+L244 | Benchmarking Optimized Models
+L245 | Lab – Quantize a Vision Model
+Q    | AI Infrastructure Optimization Foundations
+A    | Calculate Quantized Model Memory Savings
+
+## Section 36
+L246 | Mixed Precision Training with AMP
+L247 | Quantization-Aware Training (QAT)
+L248 | Advanced Distillation Techniques
+L249 | Sparse Training and Hardware Impacts
+L250 | Compiler Optimizations (XLA, TorchDynamo)
+L251 | Infra Tradeoffs: Accuracy vs Efficiency
+L252 | Lab – Train with Mixed Precision
+Q    | Advanced AI Infrastructure Optimization
+
+## Section 37
+L253 | What Is Federated Learning?
+L254 | Privacy-Preserving AI at Scale
+L255 | Federated Learning with TensorFlow Federated
+L256 | Secure Aggregation Protocols
+L257 | Federated Data Challenges
+L258 | Edge Deployment of Federated Models
+L259 | Lab – Train a Federated Model with TFF
+Q    | Federated Learning Infrastructure
+A    | Implement Weighted Federated Averaging
+
+## Section 38
+L260 | Why Privacy Matters in AI Infra
+L261 | Homomorphic Encryption Basics
+L262 | Differential Privacy for AI Models
+L263 | Secure Multi-Party Computation (MPC)
+L264 | Tradeoffs in Privacy-Preserving AI
+L265 | Industry Applications of Privacy-Preserving AI
+L266 | Lab – Apply Differential Privacy in Training
+Q    | Privacy-Preserving AI
+
+## Section 39
+L267 | Attacks on AI Infrastructure
+L268 | Model Poisoning Attacks
+L269 | Data Poisoning Attacks
+L270 | Membership Inference Attacks
+L271 | Adversarial Examples in Deployment
+L272 | Mitigation Strategies for Infra Security
+L273 | Lab – Defend Against Adversarial Attacks
+Q    | Advanced AI Infrastructure Security
+A    | Respond to an AI Infrastructure Security Attack
+
+## Section 40
+L274 | What Is Multi-Tenancy?
+L275 | Resource Sharing Across Teams
+L276 | Cost Allocation for Multi-Tenant Infra
+L277 | Role-Based Access Control (RBAC)
+L278 | Isolation Strategies in AI Systems
+L279 | Monitoring Multi-Tenant Environments
+L280 | Lab – Configure Multi-Tenant Cluster
+Q    | Multi-Tenant AI Infrastructure
+A    | Enforce Multi-Tenant Resource Quotas
+
+## Section 41
+L281 | Challenges Startups Face in AI Infra
+L282 | Lean GPU Cloud Solutions
+L283 | Open-Source MLOps Tools for Startups
+L284 | Budget Optimization for Small Teams
+L285 | Scaling from MVP to Production AI
+L286 | Vendor Lock-In Risks for Startups
+L287 | Lab – Deploy AI Infra on Low Budget
+Q    | AI Infrastructure for Startups
+A    | Advise a Startup CTO on a Limited AI Budget
+
+## Section 42
+L288 | Enterprise-Scale Infra Needs
+L289 | Vendor Selection for AI Infrastructure
+L290 | Hybrid On-Prem + Cloud AI Strategy
+L291 | Compliance and Regulatory Burdens
+L292 | Integration with Enterprise IT Systems
+L293 | Scaling Teams for AI Infra Management
+L294 | Lab – Design Enterprise AI Infra Plan
+Q    | AI Infrastructure for Enterprises
+A    | Defend an Enterprise AI Infrastructure Proposal
+
+## Section 43
+L295 | Real-Time AI Use Cases (Ads, Fraud, Personalization)
+L296 | Latency Challenges in Real-Time AI
+L297 | Streaming Infrastructure for Real-Time AI
+L298 | Deploying Low-Latency APIs
+L299 | Scaling Real-Time Recommendation Systems
+L300 | Cost Challenges in Real-Time AI
+L301 | Lab – Build Real-Time Fraud Detection Pipeline
+Q    | Infrastructure for Real-Time AI
+A    | Evaluate an End-to-End Latency SLO
+
+## Section 44
+L302 | AI Infra in Self-Driving Cars
+L303 | Robotics AI Infrastructure Basics
+L304 | Sensor Fusion Data Pipelines
+L305 | Real-Time AI in Safety-Critical Systems
+L306 | Simulation Infrastructure for Autonomous Vehicles
+L307 | Edge Deployment in Robotics
+L308 | Lab – Deploy AI Agent for Robotics Simulation
+Q    | Infrastructure for Autonomous Systems
+A    | Conduct a Safety-Critical Deployment Review
+
+## Section 45
+L309 | Case Study: OpenAI Infra for GPT
+L310 | Case Study: Google Infra for DeepMind
+L311 | Case Study: Meta Infra for LLaMA
+L312 | Case Study: Tesla AI Infra for FSD
+L313 | Case Study: Netflix AI Infra for Recommendations
+L314 | Case Study: Healthcare AI Infra at Scale
+L315 | Lab – Analyze Case Study Infra Architecture
+Q    | AI Infrastructure Case Studies
+
+## Section 46
+L316 | Trends in AI Chips (GPUs, TPUs, NPUs)
+L317 | Cloud Evolution for AI
+L318 | AI + Quantum Computing Infrastructure
+L319 | Software Trends in AI Infra (Rust, Mojo)
+L320 | Green AI and Sustainable Infrastructure
+L321 | Global AI Regulation Impact on Infra
+L322 | Lab – Design Future-Proof AI Infra
+Q    | Future of AI Infrastructure
+
+## Section 47
+L323 | Review of Hardware Concepts
+L324 | Review of Cloud Infrastructure
+L325 | Review of Containerization and Kubernetes
+L326 | Review of MLOps Pipelines
+L327 | Review of Monitoring and Security
+L328 | Review of Cost Optimization Strategies
+L329 | Lab – Mini-Project Review Sprint
+A    | Practice Test: Complete AI Infrastructure Final Assessment
+
+## Section 48
+L330 | Choosing a Capstone Domain (NLP, Vision, Generative AI)
+L331 | Defining Success Metrics for Infra Project
+L332 | Designing Initial Infrastructure Blueprint
+L333 | Estimating Hardware and Cloud Costs
+L334 | Selecting Tools and Frameworks for Build
+L335 | Identifying Risks and Mitigation Plans
+L336 | Lab – Capstone Project Proposal
+A    | Defend the Capstone Infrastructure Proposal
+
+## Section 49
+L337 | Setting Up Base Cloud/GPU Environment
+L338 | Containerizing Models for Deployment
+L339 | Setting Up Orchestration with Kubernetes
+L340 | Configuring Storage and Data Pipelines
+L341 | Implementing CI/CD for Model Deployment
+L342 | Building Initial Monitoring Dashboards
+L343 | Lab – Deploy First Working Infra Prototype
+
+## Section 50
+L344 | Scaling Training Across Multi-GPU Nodes
+L345 | Implementing Drift Detection Pipeline
+L346 | Securing Model Endpoints with IAM
+L347 | Cost Monitoring and Optimization Setup
+L348 | Configuring High Availability Clusters
+L349 | Stress Testing the AI System
+L350 | Lab – Deliver Scalable Infra Deployment
+
+## Section 51
+L351 | Conducting End-to-End Testing
+L352 | Adding Redundancy and Failover Mechanisms
+L353 | Polishing Monitoring and Alerting Dashboards
+L354 | Generating Documentation for AI Infra
+L355 | Creating Demo API Endpoints
+L356 | Preparing Final Capstone Report
+L357 | Lab – Capstone Infra Walkthrough
+
+## Section 52
+L358 | Preparing Final Demo Environment
+L359 | Recording Metrics and Performance Benchmarks
+L360 | Building Visuals of Infra Architecture
+L361 | Delivering Stakeholder Presentation
+L362 | Peer Review and Feedback on Projects
+L363 | Reflection on Zero-to-Hero Journey
+L364 | Future Learning Paths in AI Infrastructure
+L365 | Graduation & Certification Showcase
+A    | Deliver the Final AI Infrastructure Stakeholder Presentation

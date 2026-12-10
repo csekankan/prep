@@ -1,0 +1,60 @@
+# Scheduled AI-ops workloads. Separate from the API: own identity, resources, and failure domain.
+
+# 1) Online monitor — samples prod traces, LLM-judges them, pushes metrics, alerts on SLO breaches.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: copilot-online-monitor
+  namespace: ai-apps
+spec:
+  schedule: "5 * * * *"              # hourly at :05
+  concurrencyPolicy: Forbid          # never overlap runs (double judging = double cost)
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 2400
+      template:
+        spec:
+          restartPolicy: OnFailure
+          serviceAccountName: llmops-jobs          # read traces, push metrics; no prod write access
+          nodeSelector: {karpenter.sh/capacity-type: spot}   # batch work → cheap spot nodes
+          containers:
+            - name: monitor
+              image: 123456789012.dkr.ecr.us-east-1.amazonaws.com/llmops-pipeline:1.4.0
+              command: ["python", "-m", "llmops.online_monitor"]
+              env:
+                - {name: SAMPLE_SIZE, value: "200"}
+                - {name: JUDGE_MODEL, value: "gpt-4o"}
+                - {name: PUSHGATEWAY_URL, value: "prometheus-pushgateway.monitoring:9091"}
+              envFrom:
+                - secretRef: {name: llmops-secrets}
+              resources:
+                requests: {cpu: 250m, memory: 512Mi}
+---
+# 2) Knowledge-base re-index — picks up changed docs nightly (event-driven sync handles urgent changes).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: copilot-kb-reindex
+  namespace: ai-apps
+spec:
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          serviceAccountName: kb-ingestion             # the ONLY identity with write access to the vector DB
+          containers:
+            - name: ingest
+              image: 123456789012.dkr.ecr.us-east-1.amazonaws.com/support-copilot:main-3f9c2ab
+              command: ["python", "-m", "apps.support_copilot.ingest"]
+              envFrom:
+                - configMapRef: {name: support-copilot-config}
+                - secretRef: {name: kb-ingestion-secrets}
+              resources:
+                requests: {cpu: "1", memory: 2Gi}

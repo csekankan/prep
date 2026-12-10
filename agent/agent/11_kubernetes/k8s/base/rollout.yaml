@@ -1,0 +1,91 @@
+# Argo Rollouts "Rollout" = a Deployment with progressive delivery.
+# Same pod template as a Deployment, plus a canary strategy with automated analysis.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: support-copilot
+spec:
+  replicas: 3                      # HPA takes over after creation
+  revisionHistoryLimit: 5          # how many old ReplicaSets to keep for instant rollback
+  selector:
+    matchLabels: {app: support-copilot}
+  template:
+    metadata:
+      labels:
+        app: support-copilot
+        app.kubernetes.io/version: "0.0.0"     # overlay sets the release version
+    spec:
+      serviceAccountName: support-copilot
+      terminationGracePeriodSeconds: 90        # > longest LLM request, so in-flight calls finish
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      topologySpreadConstraints:               # spread pods across AZs → survive an AZ outage
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: {matchLabels: {app: support-copilot}}
+      containers:
+        - name: api
+          image: support-copilot
+          ports: [{name: http, containerPort: 8000}]
+          envFrom:
+            - configMapRef: {name: support-copilot-config}
+            - secretRef: {name: support-copilot-secrets}
+          env:
+            - name: RELEASE_VERSION              # labels metrics + traces with the release
+              valueFrom: {fieldRef: {fieldPath: "metadata.labels['app.kubernetes.io/version']"}}
+          resources:
+            # LLM apps are I/O-bound: modest CPU, memory for embeddings/tokenizers/graph state.
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {memory: 1Gi}                # memory limit protects the node; no CPU limit avoids throttling
+          readinessProbe:                        # gates traffic: unready pods are removed from the Service
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:                         # restarts hung processes; never checks dependencies
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 15
+          startupProbe:                          # allows slow startup (model/tokenizer loading)
+            httpGet: {path: /health, port: http}
+            failureThreshold: 30
+            periodSeconds: 2
+          lifecycle:
+            preStop:                             # let the load balancer deregister the pod before SIGTERM
+              exec: {command: ["sleep", "15"]}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+
+  strategy:
+    canary:
+      stableService: support-copilot-stable
+      canaryService: support-copilot-canary
+      trafficRouting:
+        nginx:
+          stableIngress: support-copilot       # Argo creates a canary Ingress with weight annotations
+      # Background analysis runs continuously from step 1; any failure aborts → automatic rollback.
+      analysis:
+        templates:
+          - templateName: copilot-canary-health
+        startingStep: 1
+        args:
+          - name: canary-hash
+            valueFrom: {podTemplateHashValue: Latest}
+      steps:
+        - setWeight: 10
+        - pause: {duration: 10m}
+        # Quality gate on live infra: run the smoke-eval Job against the canary Service.
+        - analysis:
+            templates:
+              - templateName: copilot-canary-smoke-eval
+        - setWeight: 50
+        - pause: {duration: 20m}
+        - setWeight: 100

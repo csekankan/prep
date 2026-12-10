@@ -1,0 +1,16 @@
+# Prod sizing, chosen from load tests (requests per pod at target p95 latency).
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: support-copilot
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          resources:
+            requests: {cpu: 500m, memory: 768Mi}
+            limits: {memory: 1536Mi}
+      # Run on on-demand nodes (not spot) for the user-facing API; batch jobs can use spot.
+      nodeSelector:
+        karpenter.sh/capacity-type: on-demand

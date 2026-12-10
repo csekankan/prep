@@ -1,0 +1,88 @@
+# PrometheusRule (Prometheus Operator / kube-prometheus-stack).
+# Two kinds of alerts with two destinations (routing configured in Alertmanager by the `team` label):
+#   team=oncall   → PagerDuty: the service is broken NOW (errors, latency, cost explosion)
+#   team=ai-quality → Slack + webhook that triggers the flywheel (quality drifting, needs improvement)
+#
+# Metric sources:
+#   copilot_requests_total, copilot_request_latency_seconds, copilot_guardrail_blocks_total,
+#   copilot_tokens_total, copilot_feedback_total  → app /metrics (apps/support_copilot/metrics.py)
+#   copilot_online_*                               → online monitor job via Pushgateway (01_online_monitor.py)
+
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: support-copilot-alerts
+  namespace: ai-apps
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: support-copilot.operational
+      rules:
+        - alert: CopilotHighErrorRate
+          expr: |
+            sum(rate(copilot_requests_total{status=~"5.."}[5m]))
+              / sum(rate(copilot_requests_total[5m])) > 0.02
+          for: 5m
+          labels: {severity: critical, team: oncall}
+          annotations:
+            summary: "Support copilot error rate > 2%"
+            runbook: "https://wiki/runbooks/copilot#errors  (check LLM provider status, fallbacks, vector DB)"
+
+        - alert: CopilotHighLatencyP95
+          expr: |
+            histogram_quantile(0.95, sum by (le) (rate(copilot_request_latency_seconds_bucket[10m]))) > 6
+          for: 10m
+          labels: {severity: warning, team: oncall}
+          annotations:
+            summary: "p95 latency above 6s"
+
+        - alert: CopilotTokenSpendSpike
+          # Cost proxy: tokens per hour vs same hour last week. Catches agent loops and abuse.
+          expr: |
+            sum(increase(copilot_tokens_total[1h]))
+              > 1.5 * sum(increase(copilot_tokens_total[1h] offset 7d))
+          for: 30m
+          labels: {severity: warning, team: oncall}
+          annotations:
+            summary: "Token spend 50% above last week"
+
+    - name: support-copilot.quality
+      rules:
+        - alert: CopilotFaithfulnessDrop
+          expr: copilot_online_faithfulness{release!=""} < 0.80
+          for: 1h
+          labels: {severity: warning, team: ai-quality, trigger_flywheel: "true"}
+          annotations:
+            summary: "Online faithfulness {{ $value | printf \"%.2f\" }} on release {{ $labels.release }} (SLO 0.80)"
+
+        - alert: CopilotNegativeFeedbackHigh
+          expr: copilot_online_negative_feedback_rate > 0.15
+          for: 2h
+          labels: {severity: warning, team: ai-quality, trigger_flywheel: "true"}
+          annotations:
+            summary: "More than 15% thumbs-down"
+
+        - alert: CopilotRefusalRateAnomaly
+          # Too many "I don't know" = retrieval broken or KB stale; too few = possible hallucination.
+          expr: copilot_online_refusal_rate > 0.25 or copilot_online_refusal_rate < 0.02
+          for: 1h
+          labels: {severity: warning, team: ai-quality}
+          annotations:
+            summary: "Refusal rate {{ $value | printf \"%.2f\" }} outside expected band"
+
+        - alert: CopilotQueryDrift
+          expr: copilot_online_drift_score > 0.35
+          for: 6h
+          labels: {severity: info, team: ai-quality, trigger_flywheel: "true"}
+          annotations:
+            summary: "Users asking about topics not covered by KB/eval set — review new clusters"
+
+        - alert: CopilotGuardrailBlockSpike
+          expr: |
+            sum(rate(copilot_guardrail_blocks_total[30m]))
+              > 3 * sum(rate(copilot_guardrail_blocks_total[30m] offset 7d))
+          for: 30m
+          labels: {severity: warning, team: ai-quality}
+          annotations:
+            summary: "Guardrail blocks 3x baseline — attack in progress or false positives after a release"

@@ -1,0 +1,9 @@
+# During node upgrades / cluster autoscaler scale-down, never evict below 2 serving pods.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: support-copilot
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels: {app: support-copilot}

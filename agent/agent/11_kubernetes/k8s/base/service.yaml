@@ -1,0 +1,18 @@
+# Two Services over the same pods. During a canary, Argo Rollouts injects the
+# rollouts-pod-template-hash selector so `stable` targets old pods and `canary` targets new pods.
+# The smoke-eval Job calls the canary Service directly to test the new release in isolation.
+apiVersion: v1
+kind: Service
+metadata:
+  name: support-copilot-stable
+spec:
+  selector: {app: support-copilot}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: support-copilot-canary
+spec:
+  selector: {app: support-copilot}
+  ports: [{name: http, port: 80, targetPort: http}]

@@ -1,0 +1,31 @@
+# Horizontal Pod Autoscaler targeting the Rollout.
+# LLM apps are I/O-bound (waiting on the model API), so CPU alone under-scales. We combine CPU with
+# a custom "in-flight requests per pod" metric served by Prometheus Adapter.
+# (KEDA is an alternative: scale on Prometheus queries, queue length (SQS/Kafka), even to zero.)
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: support-copilot
+spec:
+  scaleTargetRef:
+    apiVersion: argoproj.io/v1alpha1
+    kind: Rollout
+    name: support-copilot
+  minReplicas: 3
+  maxReplicas: 20          # also a COST ceiling: max pods × max concurrency = max LLM spend rate
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 60}
+    - type: Pods
+      pods:
+        metric: {name: copilot_inflight_requests}
+        target: {type: AverageValue, averageValue: "8"}
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 30
+      policies: [{type: Percent, value: 100, periodSeconds: 60}]
+    scaleDown:
+      stabilizationWindowSeconds: 300      # scale down slowly: avoid killing pods mid-conversation
+      policies: [{type: Pods, value: 2, periodSeconds: 60}]

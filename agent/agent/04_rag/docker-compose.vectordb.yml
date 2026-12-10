@@ -1,0 +1,35 @@
+# Local servers that behave like production.
+#   docker compose -f 04_rag/docker-compose.vectordb.yml up -d
+# Postgres with the pgvector extension preinstalled, and Qdrant with API-key auth enabled.
+# In production these are replaced by managed services (RDS/Aurora, Qdrant Cloud) — app code is unchanged,
+# only the connection settings differ.
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag_password   # dev only; prod uses Secrets Manager
+      POSTGRES_DB: rag
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag"]
+      interval: 5s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    environment:
+      QDRANT__SERVICE__API_KEY: local-dev-key   # require auth even locally, so code paths match prod
+    ports:
+      - "6333:6333"   # REST
+      - "6334:6334"   # gRPC (faster for bulk upserts)
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+volumes:
+  pgdata:
+  qdrant_data:

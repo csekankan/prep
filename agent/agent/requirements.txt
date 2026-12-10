@@ -1,0 +1,61 @@
+# Core LLM / orchestration
+langchain>=1.0
+langchain-openai>=1.0
+langchain-anthropic>=1.0  # used only as a fallback provider example
+langchain-community>=0.3
+langchain-text-splitters>=0.3
+langchain-experimental>=0.3   # SemanticChunker
+langgraph>=1.0
+langgraph-checkpoint-sqlite>=2.0
+langgraph-checkpoint-postgres>=2.0   # shared conversation state across Kubernetes replicas
+
+# RAG — local
+chromadb>=0.5
+langchain-chroma>=0.2
+rank-bm25>=0.2        # keyword retrieval for hybrid search
+pypdf>=4.0
+
+# RAG — vector DB servers
+psycopg[binary,pool]>=3.1
+pgvector>=0.3
+langchain-postgres>=0.0.12
+qdrant-client>=1.12
+langchain-qdrant>=0.2
+fastembed>=0.4        # BM25 sparse vectors for Qdrant hybrid search
+
+# AWS Bedrock
+boto3>=1.35
+langchain-aws>=0.2
+bedrock-agentcore>=0.1   # optional: AgentCore Runtime hosting
+
+# Memory
+mem0ai>=0.1
+
+# Guardrails
+guardrails-ai>=0.5    # optional: validator hub
+presidio-analyzer>=2.2  # optional: PII detection
+
+# Identity / access control (secure_doc_search)
+PyJWT[crypto]>=2.8
+msal>=1.28            # Microsoft Graph app token (group overage)
+ldap3>=2.9            # on-prem Active Directory
+PyYAML>=6.0
+
+# Evaluation
+deepeval>=2.0
+
+# LLMOps pipeline
+mlflow>=2.14
+prometheus-client>=0.20
+httpx>=0.27
+numpy>=1.26
+
+# Serving / production
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2.6
+pydantic-settings>=2.2
+tenacity>=8.2         # retries with backoff
+langsmith>=0.2        # tracing + feedback for LangChain/LangGraph
+langfuse>=2.0         # optional: open-source tracing alternative
+python-dotenv>=1.0

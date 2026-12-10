@@ -1,0 +1,92 @@
+# AnalysisTemplates = automated canary judges. If a metric fails more than failureLimit times,
+# Argo Rollouts aborts the rollout and shifts 100% traffic back to stable — no human needed at 3 AM.
+
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: copilot-canary-health
+spec:
+  # Filled by the Rollout with the canary ReplicaSet's pod-template hash. Prometheus gets it as the
+  # `rollouts_pod_template_hash` label via podTargetLabels in the ServiceMonitor.
+  args:
+    - name: canary-hash
+  metrics:
+    # --- operational: errors on canary pods (role label added by the canary Service selector) ---
+    - name: canary-error-rate
+      interval: 2m
+      failureLimit: 1
+      successCondition: result[0] < 0.02
+      provider:
+        prometheus:
+          address: http://kube-prometheus-stack-prometheus.monitoring:9090
+          # `or vector(0)` avoids NaN when the canary has had no traffic yet.
+          query: |
+            (sum(rate(copilot_requests_total{status=~"5..", rollouts_pod_template_hash="{{args.canary-hash}}"}[2m]))
+              / sum(rate(copilot_requests_total{rollouts_pod_template_hash="{{args.canary-hash}}"}[2m])))
+            or vector(0)
+
+    - name: canary-p95-latency
+      interval: 2m
+      failureLimit: 2
+      successCondition: result[0] < 6
+      provider:
+        prometheus:
+          address: http://kube-prometheus-stack-prometheus.monitoring:9090
+          query: |
+            histogram_quantile(0.95, sum by (le) (rate(copilot_request_latency_seconds_bucket{rollouts_pod_template_hash="{{args.canary-hash}}"}[5m])))
+            or vector(0)
+
+    # --- AI-specific: a release that suddenly blocks 3x more requests is broken (or over-strict) ---
+    - name: canary-guardrail-block-ratio
+      interval: 5m
+      failureLimit: 1
+      successCondition: result[0] < 3
+      provider:
+        prometheus:
+          address: http://kube-prometheus-stack-prometheus.monitoring:9090
+          query: |
+            (sum(rate(copilot_guardrail_blocks_total{rollouts_pod_template_hash="{{args.canary-hash}}"}[10m]))
+              / sum(rate(copilot_requests_total{rollouts_pod_template_hash="{{args.canary-hash}}"}[10m])))
+            / clamp_min(sum(rate(copilot_guardrail_blocks_total[1d])) / sum(rate(copilot_requests_total[1d])), 0.001)
+            or vector(0)
+
+    # --- AI-specific: negative feedback on canary vs stable ---
+    - name: canary-negative-feedback
+      interval: 10m
+      failureLimit: 1
+      successCondition: result[0] < 0.2
+      provider:
+        prometheus:
+          address: http://kube-prometheus-stack-prometheus.monitoring:9090
+          query: |
+            (sum(increase(copilot_feedback_total{rating="down", rollouts_pod_template_hash="{{args.canary-hash}}"}[30m]))
+              / sum(increase(copilot_feedback_total{rollouts_pod_template_hash="{{args.canary-hash}}"}[30m])))
+            or vector(0)
+---
+# Quality check that HTTP metrics can't see: run a small golden set against the CANARY service.
+# The Job's exit code is the verdict (pytest/deepeval exits non-zero on failure).
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: copilot-canary-smoke-eval
+spec:
+  metrics:
+    - name: smoke-eval
+      provider:
+        job:
+          spec:
+            backoffLimit: 0
+            activeDeadlineSeconds: 900
+            template:
+              spec:
+                restartPolicy: Never
+                serviceAccountName: support-copilot
+                containers:
+                  - name: eval
+                    image: 123456789012.dkr.ecr.us-east-1.amazonaws.com/support-copilot-evals:latest
+                    command: ["deepeval", "test", "run", "apps/support_copilot/evals/test_smoke_http.py"]
+                    env:
+                      - {name: TARGET_URL, value: "http://support-copilot-canary.ai-apps.svc.cluster.local"}
+                      - {name: MIN_FAITHFULNESS, value: "0.85"}
+                    envFrom:
+                      - secretRef: {name: support-copilot-secrets}

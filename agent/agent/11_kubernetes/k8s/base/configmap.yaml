@@ -1,0 +1,19 @@
+# Non-secret runtime configuration. Values map 1:1 to apps/support_copilot/config.py fields
+# (pydantic-settings reads env vars case-insensitively). The prod overlay overrides these with
+# the values from the published release manifest — that's how a release changes model/prompt/k
+# without rebuilding the image.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: support-copilot-config
+data:
+  CHAT_MODEL: "openai:gpt-4o-mini-2024-07-18"
+  FALLBACK_MODEL: "openai:gpt-4o-2024-08-06"
+  GUARD_MODEL: "openai:gpt-4o-mini-2024-07-18"
+  PROMPT_VERSION: "support-v1"
+  RETRIEVAL_K: "4"
+  MIN_RELEVANCE: "0.3"
+  MAX_AGENT_STEPS: "6"
+  QDRANT_URL: "http://qdrant.data.svc.cluster.local:6333"
+  LANGSMITH_TRACING: "true"
+  LANGSMITH_PROJECT: "support-copilot"

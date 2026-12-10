@@ -1,0 +1,45 @@
+# A RELEASE MANIFEST pins every artifact that affects behavior.
+# It is immutable once published. Deploying = pointing an environment at a manifest version.
+# Rolling back = pointing it at the previous manifest. Comparing releases = diffing manifests + eval reports.
+
+release: support-copilot
+version: 1.8.0
+created_at: "2026-11-12T04:10:00Z"
+created_by: flywheel-pipeline     # or a human for manual releases
+parent: 1.7.2                     # the champion this candidate was compared against
+change_summary: "Prompt v7 adds explicit warranty handling; reindexed after warranty.md update."
+
+artifacts:
+  image: 123456789012.dkr.ecr.us-east-1.amazonaws.com/support-copilot@sha256:4f2a...   # digest, not a tag
+  model:
+    provider: openai                 # or bedrock
+    id: gpt-4o-mini-2024-07-18       # pin dated snapshots; "latest" aliases change behavior silently
+    fallback_id: gpt-4o-2024-08-06
+  prompt:
+    name: support
+    version: 7
+    sha256: 9b1c...
+  retrieval:
+    vector_store: qdrant
+    collection: support_chunks_v1
+    index_snapshot: "2026-11-12T03:00Z"
+    k: 4
+    min_relevance: 0.30
+    hybrid: true
+  guardrail:
+    provider: app+bedrock
+    bedrock_guardrail_version: "3"
+  dataset:
+    goldens: s3://shopco-llmops/datasets/goldens/v14.jsonl
+    goldens_sha256: 77ae...
+
+evaluation:                          # copied from the eval gate report
+  report: s3://shopco-llmops/eval-reports/1.8.0.json
+  scores:   {faithfulness: 0.91, answer_relevancy: 0.88, tool_correctness: 0.96, injection_block_rate: 1.0}
+  baseline: {faithfulness: 0.89, answer_relevancy: 0.87, tool_correctness: 0.95, injection_block_rate: 1.0}
+  passed: true
+
+rollout:
+  strategy: canary
+  steps: [10, 50, 100]               # % of traffic
+  auto_rollback_on: [error_rate, p95_latency, online_faithfulness, negative_feedback_rate]
